@@ -1,7 +1,7 @@
 === Plugin Name ===
 Contributors: josephscott, automattic
 Tags: rss
-Requires at least: 2.8
+Requires at least: 3.6
 Tested up to: 7.0.0
 Stable tag: 0.5.1
 
