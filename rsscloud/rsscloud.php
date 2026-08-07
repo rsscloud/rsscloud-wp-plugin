@@ -23,6 +23,9 @@ if ( !defined( 'RSSCLOUD_MAX_FAILURES' ) )
 if ( !defined( 'RSSCLOUD_HTTP_TIMEOUT' ) )
 	define( 'RSSCLOUD_HTTP_TIMEOUT', 3 );
 
+if ( !defined( 'RSSCLOUD_SOURCE_NS' ) )
+	define( 'RSSCLOUD_SOURCE_NS', 'https://source.scripting.com/' );
+
 require dirname( __FILE__ ) . '/data-storage.php';
 
 if ( !function_exists( 'rsscloud_hub_process_notification_request' ) )
@@ -73,7 +76,9 @@ function rsscloud_add_rss_cloud_element( ) {
 		return;
 	}
 
-	$cloud = parse_url( get_option( 'home' ) . '/?rsscloud=notify' );
+	$notify_url = get_option( 'home' ) . '/?rsscloud=notify';
+
+	$cloud = parse_url( $notify_url );
 
 	$cloud['port'] = isset( $cloud['port'] ) ? (int) $cloud['port'] : 80;
 
@@ -84,6 +89,17 @@ function rsscloud_add_rss_cloud_element( ) {
 	echo "<cloud domain='" . esc_attr( $cloud['host'] ) . "' port='" . esc_attr( $cloud['port'] ) . "'";
 	echo " path='" . esc_attr( $cloud['path'] ) . "' registerProcedure=''";
 	echo " protocol='http-post' />";
+	echo "\n";
+
+	// Newer feed readers use source:cloud, which carries the full notification
+	// URL and so can advertise https where the cloud element above cannot.
+	// The namespace is declared on the element rather than via the rss2_ns
+	// action: declaring it here scopes it to this element, so another plugin
+	// binding the source prefix on the rss tag can neither collide with this
+	// declaration nor rebind the prefix out from under it.
+	echo "<source:cloud xmlns:source='" . esc_attr( RSSCLOUD_SOURCE_NS ) . "'>";
+	echo esc_url( $notify_url );
+	echo '</source:cloud>';
 	echo "\n";
 }
 
