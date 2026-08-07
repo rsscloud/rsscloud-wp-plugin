@@ -55,11 +55,11 @@ function rsscloud_parse_request( $wp ) {
 
 if ( !function_exists( 'rsscloud_notify_result' ) ) {
 function rsscloud_notify_result( $success, $msg ) {
-	$success = strip_tags( $success );
+	$success = wp_strip_all_tags( $success );
 	$success = ent2ncr( $success );
 	$success = esc_html( $success );
 
-	$msg = strip_tags( $msg );
+	$msg = wp_strip_all_tags( $msg );
 	$msg = ent2ncr( $msg );
 	$msg = esc_html( $msg );
 
