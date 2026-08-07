@@ -1,7 +1,7 @@
 === Plugin Name ===
 Contributors: josephscott, automattic
 Tags: rss
-Requires at least: 2.8
+Requires at least: 3.6
 Tested up to: 7.0.0
 Stable tag: 0.5.1
 
@@ -15,11 +15,10 @@ Adds RSSCloud ( http://rsscloud.co/ ) capabilities to your RSS feed.
 
 = 0.5.1 =
 * Harden plugin files against direct access and escape values in the cloud element output
-* Allow notifications to subscribers using non-standard ports
+* Add the source:cloud element so newer feed readers get the https notification URL
 * Allow notifications to https subscribers if port 443 is specified
 * More reliable detection of failed notification requests
 * Reject subscription requests with no domain when the remote address is unavailable
-* Use port 443 in cloud tag when site is https                                       
 
 = 0.5.0 =
 * Updates to support PHP 8+

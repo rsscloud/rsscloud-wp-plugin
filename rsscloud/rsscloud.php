@@ -23,6 +23,9 @@ if ( !defined( 'RSSCLOUD_MAX_FAILURES' ) )
 if ( !defined( 'RSSCLOUD_HTTP_TIMEOUT' ) )
 	define( 'RSSCLOUD_HTTP_TIMEOUT', 3 );
 
+if ( !defined( 'RSSCLOUD_SOURCE_NS' ) )
+	define( 'RSSCLOUD_SOURCE_NS', 'https://source.scripting.com/' );
+
 require dirname( __FILE__ ) . '/data-storage.php';
 
 if ( !function_exists( 'rsscloud_hub_process_notification_request' ) )
@@ -52,11 +55,11 @@ function rsscloud_parse_request( $wp ) {
 
 if ( !function_exists( 'rsscloud_notify_result' ) ) {
 function rsscloud_notify_result( $success, $msg ) {
-	$success = strip_tags( $success );
+	$success = wp_strip_all_tags( $success );
 	$success = ent2ncr( $success );
 	$success = esc_html( $success );
 
-	$msg = strip_tags( $msg );
+	$msg = wp_strip_all_tags( $msg );
 	$msg = ent2ncr( $msg );
 	$msg = esc_html( $msg );
 
@@ -73,13 +76,11 @@ function rsscloud_add_rss_cloud_element( ) {
 		return;
 	}
 
-	$cloud = parse_url( get_option( 'home' ) . '/?rsscloud=notify' );
+	$notify_url = get_option( 'home' ) . '/?rsscloud=notify';
 
-	if ( isset( $cloud['port'] ) ) {
-		$cloud['port'] = (int) $cloud['port'];
-	} else {
-		$cloud['port'] = ( isset( $cloud['scheme'] ) && 'https' === $cloud['scheme'] ) ? 443 : 80;
-	}
+	$cloud = parse_url( $notify_url );
+
+	$cloud['port'] = isset( $cloud['port'] ) ? (int) $cloud['port'] : 80;
 
 	$cloud['path']	.= "?{$cloud['query']}";
 
@@ -88,6 +89,17 @@ function rsscloud_add_rss_cloud_element( ) {
 	echo "<cloud domain='" . esc_attr( $cloud['host'] ) . "' port='" . esc_attr( $cloud['port'] ) . "'";
 	echo " path='" . esc_attr( $cloud['path'] ) . "' registerProcedure=''";
 	echo " protocol='http-post' />";
+	echo "\n";
+
+	// Newer feed readers use source:cloud, which carries the full notification
+	// URL and so can advertise https where the cloud element above cannot.
+	// The namespace is declared on the element rather than via the rss2_ns
+	// action: declaring it here scopes it to this element, so another plugin
+	// binding the source prefix on the rss tag can neither collide with this
+	// declaration nor rebind the prefix out from under it.
+	echo "<source:cloud xmlns:source='" . esc_attr( RSSCLOUD_SOURCE_NS ) . "'>";
+	echo esc_url( $notify_url );
+	echo '</source:cloud>';
 	echo "\n";
 }
 
