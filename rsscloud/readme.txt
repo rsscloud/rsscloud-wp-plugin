@@ -15,7 +15,6 @@ Adds RSSCloud ( http://rsscloud.co/ ) capabilities to your RSS feed.
 
 = 0.5.1 =
 * Harden plugin files against direct access and escape values in the cloud element output
-* Allow notifications to subscribers using non-standard ports
 * Allow notifications to https subscribers if port 443 is specified
 * More reliable detection of failed notification requests
 * Reject subscription requests with no domain when the remote address is unavailable
