@@ -3,13 +3,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 function rsscloud_hub_process_notification_request( ) {
+	$challenge = null;
 	// Get the current set of notifications
 	$notify = rsscloud_get_hub_notifications( );
 	if ( empty( $notify ) )
 		$notify = array( );
 
 	// Must provide at least one URL to get notifications about
-	if ( empty( $_POST['url1'] ) )
+	if ( empty( $_POST['url1'] ) || !is_string( $_POST['url1'] ) )
 		rsscloud_notify_result( 'false', 'No feed for url1.' );
 
 	// Only support http-post
@@ -29,6 +30,9 @@ function rsscloud_hub_process_notification_request( ) {
 		rsscloud_notify_result( 'false', 'No path provided.' );
 
 	$path = str_replace( '@', '', sanitize_text_field( wp_unslash( $_POST['path'] ) ) );
+	if ( '' === $path )
+		rsscloud_notify_result( 'false', 'Invalid path provided.' );
+
 	if ( $path[0] != '/' )
 		$path = '/' . $path;
 
@@ -40,8 +44,6 @@ function rsscloud_hub_process_notification_request( ) {
 	if ( empty( $_POST['domain'] ) && empty( $_SERVER['REMOTE_ADDR'] ) )
 		rsscloud_notify_result( 'false', 'No domain provided and REMOTE_ADDR is not available.' );
 
-	$notify_url = $_SERVER['REMOTE_ADDR'] . ':' . $port . $path;
-
 	$scheme = ( 443 === $port ) ? 'https://' : 'http://';
 
 	if ( !empty( $_POST['domain'] ) ) {
@@ -52,8 +54,9 @@ function rsscloud_hub_process_notification_request( ) {
 
 		$challenge = rsscloud_generate_challenge( );
 
-		$result = wp_safe_remote_get( $notify_url . '?url=' . esc_url( wp_unslash( $_POST['url1'] ) ) . '&challenge=' . $challenge, array( 'method' => 'GET', 'timeout' => RSSCLOUD_HTTP_TIMEOUT, 'user-agent' => RSSCLOUD_USER_AGENT, 'port' => $port, ) );
+		$result = wp_safe_remote_get( $notify_url . '?url=' . esc_url_raw( wp_unslash( $_POST['url1'] ) ) . '&challenge=' . $challenge, array( 'method' => 'GET', 'timeout' => RSSCLOUD_HTTP_TIMEOUT, 'user-agent' => RSSCLOUD_USER_AGENT, 'port' => $port, ) );
 	} else {
+		$notify_url = $_SERVER['REMOTE_ADDR'] . ':' . $port . $path;
 		if ( false === strpos( $notify_url, '://' ) )
 			$notify_url = $scheme . $notify_url;
 
@@ -79,6 +82,9 @@ function rsscloud_hub_process_notification_request( ) {
 	foreach ( $_POST as $key => $feed_url ) {
 		if ( !preg_match( '|url\d+|', $key ) )
 			continue;
+
+		if ( !is_string( $feed_url ) )
+			rsscloud_notify_result( 'false', "You can only request updates for {$rss2_url}" );
 
 		$feed_url = esc_url_raw( wp_unslash( $feed_url ) );
 

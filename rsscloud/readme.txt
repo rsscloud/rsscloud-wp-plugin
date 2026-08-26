@@ -3,7 +3,7 @@ Contributors: josephscott, automattic
 Tags: rss
 Requires at least: 3.6
 Tested up to: 7.0.0
-Stable tag: 0.5.1
+Stable tag: 0.6.0
 
 Adds RSSCloud ( http://rsscloud.co/ ) capabilities to your RSS feed.
 
@@ -13,7 +13,10 @@ Adds RSSCloud ( http://rsscloud.co/ ) capabilities to your RSS feed.
 
 == Changelog ==
 
-= 0.5.1 =
+= 0.6.0 =
+* Make sure $challenge is always defined
+* Avoid warning when $cloud['port'] does not exist
+* More escaping values
 * Harden plugin files against direct access and escape values in the cloud element output
 * Add the source:cloud element so newer feed readers get the https notification URL
 * Allow notifications to https subscribers if port 443 is specified

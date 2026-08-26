@@ -325,6 +325,33 @@ class NotificationRequestTest extends WP_UnitTestCase {
 		$this->assertArrayHasKey( 'http://192.168.1.100:80/rpc', $notify[ $this->feed_url ] );
 	}
 
+	/**
+	 * A path that sanitizes down to an empty string is rejected.
+	 *
+	 * `empty( $_POST['path'] )` above lets '@' through, but the '@' is then
+	 * stripped, leaving ''. Upstream (r3665947) checks for '' before reading
+	 * $path[0], so the request is rejected cleanly with no
+	 * "Uninitialized string offset 0" warning. See ISSUES.md issue 2.
+	 */
+	public function test_path_that_sanitizes_to_empty_is_rejected() {
+		$this->mock_http_response( 200 );
+
+		$_POST = array(
+			'url1'     => $this->feed_url,
+			'protocol' => 'http-post',
+			'port'     => '80',
+			'path'     => '@',
+		);
+
+		$result = $this->call_process_notification_request();
+
+		$this->assertSame( 'false', $result->success );
+		$this->assertSame( 'Invalid path provided.', $result->msg );
+
+		$notify = rsscloud_get_hub_notifications();
+		$this->assertEmpty( $notify );
+	}
+
 	public function test_fires_add_notify_subscription_action() {
 		$this->mock_http_response( 200 );
 		$fired = false;

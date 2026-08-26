@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 Plugin Name: RSS Cloud
 Plugin URI:
 Description: Ping RSS Cloud servers
-Version: 0.5.1
+Version: 0.6.0
 Author: Joseph Scott
 Author URI: http://josephscott.org/
  */
@@ -15,7 +15,7 @@ Author URI: http://josephscott.org/
 # define( 'RSSCLOUD_NOTIFICATIONS_INSTANT', true );
 
 if ( !defined( 'RSSCLOUD_USER_AGENT' ) )
-	define( 'RSSCLOUD_USER_AGENT', 'WordPress/RSSCloud 0.5.1' );
+	define( 'RSSCLOUD_USER_AGENT', 'WordPress/RSSCloud 0.6.0' );
 
 if ( !defined( 'RSSCLOUD_MAX_FAILURES' ) )
 	define( 'RSSCLOUD_MAX_FAILURES', 5 );
@@ -79,11 +79,8 @@ function rsscloud_add_rss_cloud_element( ) {
 	$notify_url = get_option( 'home' ) . '/?rsscloud=notify';
 
 	$cloud = parse_url( $notify_url );
-
 	$cloud['port'] = isset( $cloud['port'] ) ? (int) $cloud['port'] : 80;
-
 	$cloud['path']	.= "?{$cloud['query']}";
-
 	$cloud['host']	= strtolower( $cloud['host'] );
 
 	echo "<cloud domain='" . esc_attr( $cloud['host'] ) . "' port='" . esc_attr( $cloud['port'] ) . "'";
